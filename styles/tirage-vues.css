@@ -540,3 +540,11 @@ body.board-view #boardToolbarShell{position:relative;z-index:160;overflow:visibl
   .board-canvas>.board-empty{left:24px;top:96px;max-width:calc(100vw - 48px);font-size:20px}
   .board-color-popup{left:8px!important;right:8px;width:auto}
 }
+.shared-folder-deck{margin-bottom:12px;border:1px solid var(--rule);background:var(--sheet)}
+.shared-folder-deck>summary{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:14px 18px;cursor:pointer;list-style:none;font:800 26px/1 var(--display);font-stretch:80%;letter-spacing:-.01em}
+.shared-folder-deck>summary::-webkit-details-marker{display:none}
+.shared-folder-deck>summary small{color:var(--muted);font:650 13px/1 var(--display);font-stretch:90%;letter-spacing:.06em;text-transform:uppercase}
+.shared-folder-deck[open]>summary{border-bottom:1px solid var(--ink)}
+.shared-folder-deck>.shared-deck-group{margin:0;border:0;border-bottom:1px solid var(--rule)}
+.shared-folder-deck>.shared-deck-group:last-child{border-bottom:0}
+@media (max-width:850px){.shared-folder-deck>summary{flex-direction:column;align-items:flex-start;gap:8px;font-size:22px}}

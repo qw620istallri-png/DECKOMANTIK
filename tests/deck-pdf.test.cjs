@@ -16,3 +16,4 @@ test('shared PDF reader rejects malformed, incomplete and incompatible documents
   await assert.rejects(()=>PDF.read(file('%PDF-1.4\nBT /F2 23 Tf 46 740 Td (Incomplete) Tj ET\nBT /F2 13 Tf 58 700 Td (Main \\(1\\)) Tj ET')));
   await assert.rejects(()=>PDF.read({size:21*1024*1024}));
 });
+test('shared PDF reader keeps the folder of a folder export',async()=>{const data={app:'DeckomantiK',type:'deck-bundle',formatVersion:1,folders:[{id:'folder-1',name:'Tournoi',createdAt:''}],decks:[{...deck,folderId:'folder-1'}]};assert.deepEqual(await PDF.read(modern(data),{cards:[card]}),data)});
