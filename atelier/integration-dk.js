@@ -217,7 +217,7 @@ const DKWorkshop=(()=>{
   if(!libraryReadOnly)return
   for(const el of root.querySelectorAll('article[data-library-drag]')){
    const card=byId.get(el.dataset.libraryDrag)
-   if(!card||librarySection==='binder')continue
+   if(!card||librarySection==='binder'||(!fromAtelier&&!card.creation))continue
    const c=card.creation
    if(c&&librarySection==='atelier'){
     const mark=document.createElement('input')
@@ -238,7 +238,7 @@ const DKWorkshop=(()=>{
     actions.append(b)
    }
    if(c)button(text('Modifier','Edit','Modifica'),'edit=1&revision='+encodeURIComponent(c.revision))
-   button(text('Copier','Copy','Copia'),copyQuery(card))
+   if(fromAtelier)button(text('Copier','Copy','Copia'),copyQuery(card))
    el.append(actions)
   }
  }
