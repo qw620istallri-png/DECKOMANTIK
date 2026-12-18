@@ -18,7 +18,7 @@ function shareMenu(selection){
  popup('Partager et exporter',`<div class="padded stack"><label>Contenu<select id="contents">${opt('one',label(doc)+(doc.version?' · V'+doc.version:' · brouillon'))}${series.map((s,i)=>opt('group'+i,'Série · '+s)).join('')}${cards.length?opt('all','Toutes mes créations · '+cards.length):''}</select></label>
  <div class="exportGrid">${btn('json','Fichier JSON','file-json')}${btn('link','Copier le lien','link-2')}${btn('image','Carte en PNG','image')}${btn('backup','Sauvegarde des créations','archive')}${btn('backupDK','Sauvegarde complète','archive')}</div>
  <div id="linkArea"></div><p class="muted">Le JSON conserve les images intégrées. Le lien autonome contient les textes et les illustrations du catalogue. En local, transmettez le code à coller dans « Importer » sur un autre Atelier.</p>
- <hr><h2>Excel des créateurs</h2><div class="typeRow"><label>Format<select id="profile">${opt('beta','Beta')}${opt('desert','Inner Deserts')}${opt('bilingual','Traduction EN/FR')}${opt('trilingual','EN / FR / IT')}</select></label>
+ <hr><h2>Excel des créateurs</h2><div class="typeRow"><label>Format<select id="profile">${opt('beta','Beta')}${opt('desert','Inner Deserts')}${opt('bilingual','Traduction EN/FR')}${opt('trilingual','Toutes les langues disponibles')}</select></label>
  <label>Langue<select id="sheetLang">${langs.map((l,i)=>opt(l,['Français','Anglais','Italien'][i],l===doc.lang)).join('')}</select></label></div>
  <p class="muted">Les colonnes reprennent la structure du classeur choisi. Les illustrations et les versions restent dans le JSON.</p>
  ${btn('excel','Exporter le classeur .xlsx','file-spreadsheet','primary')}
@@ -33,26 +33,26 @@ function shareMenu(selection){
  const pick=()=>{if(picked)return picked;const v=$('#contents').value;return v==='one'?[doc]:v==='all'?cards:cards.filter(c=>c.series===series[+v.slice(5)])}
  const feedback=t=>$('#feedback').textContent=t
  function preferProfile(){
-  // Do not suggest a multilingual workbook merely because the starter
-  // card still has example translations. Explicit choices remain available.
-  const list=pick().map(c=>{
-   const examples=exampleLanguages(c)
-   if(!examples.length)return c
-   const texts={...c.texts}
-   for(const l of examples)delete texts[l]
-   return {...c,texts}
-  })
-  $('#profile').value=list.length&&list.every(c=>langs.every(l=>c.texts[l]?.name))?'trilingual':list.every(c=>c.texts.en?.name&&c.texts.fr?.name)?'bilingual':list.every(c=>c.setId==='inner-deserts')?'desert':'beta'
-  const common=langs.find(l=>list.every(c=>c.texts[l]?.name))
-  if(common&&!list.every(c=>c.texts[$('#sheetLang').value]?.name))$('#sheetLang').value=common
-  $('#profile').onchange()
+  const list=pick().map(withoutStarterTranslations)
+  const available=(c,l)=>!!c.texts[l]?.name?.trim()
+  const common=langs.filter(l=>list.every(c=>available(c,l)))
+  const all=langs.filter(l=>list.some(c=>available(c,l)))
+  const bilingual=common.includes('en')&&common.includes('fr')
+  const profile=$('#profile'),language=$('#sheetLang')
+  for(const option of language.options)option.disabled=!common.includes(option.value)
+  for(const option of profile.options){
+   option.disabled=option.value==='bilingual'?!bilingual:option.value!=='trilingual'&&!common.length
+  }
+  profile.value=bilingual&&all.length===2?'bilingual':all.length>1?'trilingual':list.every(c=>c.setId==='inner-deserts')?'desert':'beta'
+  if(!common.includes(language.value))language.value=common[0]||''
+  profile.onchange()
  }
  $('#contents').onchange=()=>{preferProfile();b('image').disabled=false;b('image').innerHTML=icon('image')+(pick().length>1?'PNG · ZIP':tr('Carte en PNG'));b('link').disabled=$('#contents').value!=='one';$('#linkArea').innerHTML='';feedback('')}
  $('#profile').onchange=()=>$('#sheetLang').disabled=['bilingual','trilingual'].includes($('#profile').value)
  preferProfile()
  const act=(k,cb)=>b(k).onclick=async()=>{
   try{
-   const a=pick()
+   const a=k==='excel'?pick().map(withoutStarterTranslations):pick()
    if(!['backup','image'].includes(k)&&a.some(c=>!txt(c).name.trim()))throw Error('Saisissez un nom dans la langue active.')
    const name=a.length===1?fileName(a[0]):'Atelier-'+a.length+'-cartes'
    feedback('');await cb(a,name)

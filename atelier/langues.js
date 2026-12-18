@@ -287,6 +287,7 @@ Sauvegarde complète|Full backup|Backup completo
 Excel des créateurs|Creator spreadsheet|Foglio dei creatori
 Format|Format|Formato
 Traduction EN/FR|EN/FR translation|Traduzione EN/FR
+Toutes les langues disponibles|All available languages|Tutte le lingue disponibili
 Langue|Language|Lingua
 Français|French|Francese
 Anglais|English|Inglese

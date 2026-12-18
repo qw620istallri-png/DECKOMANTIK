@@ -23,7 +23,7 @@ function newCard(){
 }
 const exampleTexts={en:{name:'Twilight Watcher',sub:'of Patience',effect:'Support.\nWhen the Watcher enters your Interzone, draw a card.'},it:{name:'Custode del crepuscolo',sub:'di Pazienza',effect:'Supporto.\nQuando il Custode entra nella tua Interzona, pesca una carta.'},fr:{name:'Veilleur du crépuscule',sub:'de Patience',effect:'Soutien.\nLorsque le Veilleur entre dans votre Interzone, piochez une carte.'}}
 function sample(){
- return {...newCard(),art:BASE[78].id,artist:BASE[78].artist,colors:['B','P'],symbols:'BBP',points:25,lang:uiLang,texts:clone(exampleTexts)}
+ return {...newCard(),art:BASE[78].id,artist:BASE[78].artist,colors:['B','P'],symbols:'BBP',points:25,lang:uiLang,texts:{[uiLang]:clone(exampleTexts[uiLang])}}
 }
 // Only an untouched example alongside actual card text is ambiguous.
 // A single matching name or a complete, unedited demo is never filtered.
@@ -34,6 +34,29 @@ function exampleLanguages(c){
  const filled=langs.filter(l=>c.texts[l]?.name?.trim())
  const examples=filled.filter(l=>isExampleText(c.texts[l],l))
  return examples.length<filled.length?examples:[]
+}
+// Work on a copy so exports and draft recovery never rewrite saved revisions.
+function withoutStarterTranslations(c){
+ const locales=langs.filter(l=>c.texts[l])
+ if(locales.length<2)return c
+ const demo=locales.every(l=>isExampleText(c.texts[l],l))
+ const examples=demo&&c.texts[c.lang]?locales.filter(l=>l!==c.lang):exampleLanguages(c)
+ if(!examples.length)return c
+ const texts={...c.texts},out={...c,texts}
+ for(const l of examples)delete texts[l]
+ if(!texts[out.lang])out.lang=texts.en?.name?'en':langs.find(l=>texts[l]?.name?.trim())
+ if(c.autoText){
+  out.autoText=undefined
+  for(const [l,fields] of Object.entries(c.autoText)){
+   for(const [field,from] of Object.entries(fields)){
+    if(!texts[l]||!texts[from])continue
+    out.autoText??={}
+    out.autoText[l]??={}
+    out.autoText[l][field]=from
+   }
+  }
+ }
+ return out
 }
 function openDB(){
  return new Promise((ok,no)=>{
@@ -108,7 +131,7 @@ function autosave(){
  debounce=setTimeout(flushDraft,270)
 }
 function load(work,from=null,revision=null,changed=false,persistDraft=true){
- doc=clone(work);source=from?clone(from):null;baseRev=revision;dirty=changed
+ doc=clone(work.revision?work:withoutStarterTranslations(work));source=from?clone(from):null;baseRev=revision;dirty=changed
  undo=[];redo=[];tab='card';editKey='';closePopup();draw();if(persistDraft)autosave();fields.scrollTop=0
  if(matchMedia('(max-width:780px)').matches)window.scrollTo(0,0)
 }
@@ -129,6 +152,10 @@ function collection(){
 function change(fn,key='',refresh=false){
  const prev=clone(doc);fn()
  if(JSON.stringify(prev)===JSON.stringify(doc))return
+ // A saved demo can still contain all three languages in older revisions.
+ if(prev.lang===doc.lang&&isExampleText(txt(prev),prev.lang)&&!isExampleText(txt(doc),doc.lang)){
+  Object.assign(doc,withoutStarterTranslations(doc))
+ }
  if(!key||editKey!==key||Date.now()-lastEdit>800){undo.push(prev);if(undo.length>48)undo.shift()}
  editKey=key;lastEdit=Date.now();redo=[];dirty=true
  delete doc.version;delete doc.revision;delete doc.stamp;delete doc.note;delete doc.parent
@@ -165,7 +192,7 @@ async function save(){
  const expected=librarySignature(),v=(prior?.version||0)+1
  popup(v===1?'Enregistrer la création':'Enregistrer la version '+v,`<div class="padded stack"><p>V${v} · ${esc(reference(proposed))} · ${doc.lang.toUpperCase()}</p><label>Nom de la carte<input id="savedName" required maxlength="120" value="${esc(label(doc))}"></label><label>Série<input id="serie" maxlength="80" value="${esc(doc.series||'Mes créations')}" list="series"></label><datalist id="series">${[...new Set(historyData.map(c=>c.series))].map(k=>opt(k,k)).join('')}</datalist><label>Note de version (facultative)<input id="note" maxlength="220" placeholder="Ex. Ajustement de la puissance"></label><p class="muted">La série classe vos cartes. La note reste privée dans cette bibliothèque.</p><button class="primary" id="commit">${icon('save')} Enregistrer la V${v}</button></div>`,'small')
  $('#commit').onclick=async()=>{
-  const item={...clone(doc),series:$('#serie').value.trim()||'Mes créations',note:$('#note').value.trim(),stamp:Date.now(),version:v,revision:uid(),parent:baseRev||null}
+  let item={...clone(doc),series:$('#serie').value.trim()||'Mes créations',note:$('#note').value.trim(),stamp:Date.now(),version:v,revision:uid(),parent:baseRev||null}
   if(prior){
    if(baseRev&&baseRev!==prior.revision)item.restoredFrom=baseRev
    else delete item.restoredFrom
@@ -177,6 +204,7 @@ async function save(){
   if(name!==item.texts[item.lang].name){
    item.texts[item.lang].name=name
    if(item.autoText?.[item.lang])delete item.autoText[item.lang].name
+   item=withoutStarterTranslations(item)
   }
   item.number=proposed.number
   $('#commit').disabled=true

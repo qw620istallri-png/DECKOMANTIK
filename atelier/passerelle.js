@@ -3,10 +3,17 @@
 function switchCardLanguage(to){
  const from=doc.lang,source=txt(doc,from)
  if(from===to)return
+ // Browsing the demo in another language should not create a translation.
+ if(Object.keys(doc.texts).length===1&&isExampleText(source,from)){
+  doc.texts={[to]:clone(exampleTexts[to])}
+  doc.lang=to
+  delete doc.autoText
+  return
+ }
  const target=doc.texts[to]??={}
  const auto=doc.autoText??={}
  const pending=auto[to]??={}
- const original=BASE.find(c=>c.id===doc.origin)||BASE.find(c=>txt(c,from).name===source.name)||(doc.art===BASE[78].id?sample():null)
+ const original=BASE.find(c=>c.id===doc.origin)||BASE.find(c=>txt(c,from).name===source.name)||(doc.art===BASE[78].id?{texts:exampleTexts}:null)
  const a=langs.indexOf(from)+1,b=langs.indexOf(to)+1
  const terms=new Map(TERMS.map(t=>[t[a].toLocaleLowerCase(),t[b]]))
  const escapePattern=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
