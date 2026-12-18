@@ -113,7 +113,7 @@ function loadImg(src){
 function canvas(w=1000,h=1400){
  const el=document.createElement('canvas');el.width=w;el.height=h;return el
 }
-const fontsReady=Promise.all(['42px Titre','bold 25px Bricolage'].map(s=>document.fonts.load(s)))
+const fontsReady=Promise.all(['42px Volute','500 40px Alegreya','bold 25px Bricolage'].map(s=>document.fonts.load(s)))
 function drawContain(g,img,x,y,w,h){
  const s=Math.min(w/img.width,h/img.height)
  g.drawImage(img,x-img.width*s/2,y-img.height*s/2,img.width*s,img.height*s)
@@ -217,7 +217,7 @@ function drawRules(g,s,m,icons,lang){
  const top=m?846:946,bottom=m?1121:1258,width=778,height=bottom-top
  const blocks=paragraphs(effectTokens(s,m))
  const symbol=t=>printedSymbol.test(t)?icons[codes.indexOf(t[3])+(t[1]==='C'?7:0)]:null
- const setFont=size=>{g.font=(size*1.09)+'px Cambria,Georgia,serif'}
+ const setFont=size=>{g.font='500 '+(size*1.08)+'px Alegreya,Georgia,serif'}
  function layout(size){
   setFont(size)
   const widths=new Map()
@@ -269,7 +269,7 @@ function drawRules(g,s,m,icons,lang){
   if(plan){best=plan;lo=mid+1}else hi=mid-1
  }
  if(!best){
-  g.font='34px Georgia'
+  g.font='500 34px Alegreya,Georgia,serif'
   g.fillText(({en:'Text too long for the card',it:'Testo troppo lungo per la carta'})[lang]||'Texte trop long pour le cadre',500,(top+bottom)/2)
   return {overflow:true,small:true}
  }
@@ -277,7 +277,6 @@ function drawRules(g,s,m,icons,lang){
  setFont(size)
  let y=top+(height-rows.length*step)/2+size*.87
  g.textAlign='left'
- g.strokeStyle=g.fillStyle;g.lineWidth=size*.016
  for(const row of rows){
   let x=500-(row.left?width:row.w)/2
   for(const [i,p] of row.words.entries()){
@@ -285,14 +284,14 @@ function drawRules(g,s,m,icons,lang){
    for(const t of p.tokens){
     const im=symbol(t),w=measure(t)
     if(im)drawContain(g,im,x+w/2,y-size*.34,w,size)
-    else {g.strokeText(t,x,y);g.fillText(t,x,y)}
+    else g.fillText(t,x,y)
     x+=w
    }
   }
   y+=step
  }
  g.textAlign='center'
- return {overflow:false,small:size<23,lines:rows.length,fontSize:Math.round(109*size)/100}
+ return {overflow:false,small:size<23,lines:rows.length,fontSize:Math.round(108*size)/100}
 }
 async function compose(c,compact=false){
  await preparePrintedSymbols()
@@ -308,10 +307,20 @@ async function compose(c,compact=false){
  band(g,l==='T'?pearlFrame(f1,m):f1,r==='T'?pearlFrame(f2,m):f2)
  tonePaper(g,m,l,r)
  g.textAlign='center';g.fillStyle='#130b08'
- const title=t.name.toUpperCase()||'SANS TITRE'
- let sz=72
- for(;sz>12;sz--){g.font=`${sz}px Titre,Georgia,serif`;if(g.measureText(title).width<=636)break}
- g.save();g.translate(500,146);g.scale(1,1.025);g.shadowColor='#48210e48';g.shadowBlur=4;g.shadowOffsetY=3;g.fillStyle='#170f0b';g.lineWidth=.65;g.strokeStyle=g.fillStyle;g.strokeText(title,0,sz*.35,636);g.fillText(title,0,sz*.35,636);g.restore()
+ const title=t.name.normalize('NFC').toUpperCase()||'SANS TITRE'
+ // Measure the shaped title once, including Volute's alternate letters and accents.
+ g.save()
+ g.font='72px Volute,Georgia,serif'
+ const ink=g.measureText(title)
+ const inkWidth=ink.actualBoundingBoxLeft+ink.actualBoundingBoxRight
+ const inkHeight=ink.actualBoundingBoxAscent+ink.actualBoundingBoxDescent
+ const scaleTitle=Math.min(1,636/(.97*Math.max(ink.width,inkWidth)),74/inkHeight)
+ const sz=72*scaleTitle
+ g.translate(500,146)
+ g.scale(.97*scaleTitle,scaleTitle)
+ g.shadowColor='#48210e48';g.shadowBlur=4;g.shadowOffsetY=3;g.fillStyle='#170f0b'
+ g.fillText(title,(ink.actualBoundingBoxLeft-ink.actualBoundingBoxRight)/2,(ink.actualBoundingBoxAscent-ink.actualBoundingBoxDescent)/2)
+ g.restore()
  const kind=typeName(c)+(m&&t.sub.trim()?' '+t.sub.trim():'')
  let fs=46
  do{g.font=`400 ${fs}px Georgia,serif`;fs--}while(fs>19&&g.measureText(kind).width>730)

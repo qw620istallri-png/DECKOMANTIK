@@ -53,7 +53,7 @@ for(const [id,[setId,n]] of Object.entries(approved)){
   const print={id,art:id,number:String(n),setId,setTotal:beta?300:150,setCode:beta?'BETA':'ID',artist:c.artist,type:c.type,points:c.points,colors,symbols,lang,texts:{[lang]:{name:t.name,effect:(t.effect||'').replace(/\r/g,''),sub:t.subType||''}}}
   // Use the reviewed French original render while all of its inputs are unchanged.
   const baseline=templates[id]
-  const reviewed=!native&&lang==='fr'&&baseline?.input===sha(JSON.stringify(print))&&
+  const reviewed=!native&&lang==='fr'&&baseline?.typography==='volute-0.2-alegreya-500'&&baseline.input===sha(JSON.stringify(print))&&
    baseline.art===shared['workshop/art/'+id+'.webp']&&process.env.RERENDER!=='true'
   if(reviewed){
    native=path.join(assets,'fr',id+'.webp')
@@ -68,14 +68,14 @@ async function run(){
   const page=await browser.newPage()
   // Resolve the very same public sprites offline. No external service or secret is used to render.
   const engine=local('engine')
-  const allowed=new Set([...sprites.keys(),'workshop/renderer.js','index.html','workshop.css','workshop/Atelier-Essai.otf','workshop/bricolage-grotesque-latin.woff2'])
+  const allowed=new Set([...sprites.keys(),'workshop/renderer.js','index.html','workshop.css','workshop/Volute.woff2','workshop/Alegreya.woff2','workshop/bricolage-grotesque-latin.woff2'])
   await page.route('**/*',route=>{
    const url=new URL(route.request().url()),rel=url.pathname.slice(1)
    if(url.origin!=='http://kko.local'||!allowed.has(rel))return route.abort()
    return route.fulfill({path:sprites.get(rel)||path.join(engine,rel)})
   })
   await page.goto('http://kko.local/index.html')
-  await page.evaluate(async()=>{await workshopRenderer.fontsReady;if(!document.fonts.check('42px Titre'))throw Error('Title font')})
+  await page.evaluate(async()=>{await workshopRenderer.fontsReady;for(const font of ['42px Volute','500 40px Alegreya'])if(!(await document.fonts.load(font)).length)throw Error('Missing font '+font)})
   for(let i=0;i<jobs.length;i+=6){
    const group=jobs.slice(i,i+6)
    const results=await page.evaluate(async group=>Promise.all(group.map(async ({print,src})=>{

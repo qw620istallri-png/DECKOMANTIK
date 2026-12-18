@@ -96,7 +96,7 @@ const DKWorkshop=(()=>{
   while(running<2&&queue.length){
    const {key,c,placeholder}=queue.shift()
    running++
-   renderer??=Promise.all(['assets/ART.js','assets/ASSETS.js','assets/COL.js','assets/EDITION_MARKS.js','render.js'].map(x=>script('atelier/'+x)))
+   renderer??=Promise.all(['assets/ART.js','assets/ASSETS.js','assets/COL.js','assets/EDITION_MARKS.js','render.js?v=volute02'].map(x=>script('atelier/'+x)))
     .then(()=>createProxyRenderer()).catch(e=>{renderer=null;throw e})
    renderer.then(async kit=>{
     const {view}=await kit.compose(c)

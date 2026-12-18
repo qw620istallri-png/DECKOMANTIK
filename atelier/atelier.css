@@ -1,7 +1,8 @@
 @font-face{font-family:Bricolage;src:url(assets/bricolage-grotesque-latin.woff2);font-weight:200 800}
 @font-face{font-family:Bricolage;src:url(assets/bricolage-grotesque-latin-ext.woff2);font-weight:200 800;unicode-range:U+0100-024F}
 @font-face{font-family:Cinzel;src:url(assets/CinzelDecorative-Bold.ttf)}
-@font-face{font-family:Titre;src:url(assets/Atelier-Essai.otf)}
+@font-face{font-family:Alegreya;src:url(assets/Alegreya.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Volute;src:url(assets/Volute.woff2) format("woff2")}
 :root{--ink:#1b1916;--muted:#655f57;--page:#ece6da;--sheet:#f8f4eb;--field:#fffdf7;--line:#c9c1b4;--accent:#ff48b0;--active:#a30662;--wash:#ffe2f0;--grid:#503c2412;--focus:#b70e67;--head:Bricolage,Arial,sans-serif}
 [data-theme=light]{--page:#e8e8e5;--sheet:#f8f8f6;--field:white;--line:#c7c7c5;--ink:#16151b;--muted:#575662}
 [data-theme=dark]{--ink:#faf5eb;--page:#191819;--sheet:#242225;--field:#302e31;--muted:#c1bbc0;--line:#565156;--active:#ff84c3;--wash:#4c1b37;--focus:#ff84c3;--grid:#ffffff0a;color-scheme:dark}

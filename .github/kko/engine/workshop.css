@@ -1,2 +1,3 @@
-@font-face{font-family:Titre;src:url(workshop/Atelier-Essai.otf)}
+@font-face{font-family:Alegreya;src:url(workshop/Alegreya.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Volute;src:url(workshop/Volute.woff2) format("woff2")}
 @font-face{font-family:Bricolage;src:url(workshop/bricolage-grotesque-latin.woff2);font-weight:200 800}
