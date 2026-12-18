@@ -1,0 +1,84 @@
+name: KKO · Public card images
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/kko-cdn.yml
+      - .github/kko/**
+      - data/cards-data.js
+      - data/extensions-data.js
+      - cards/**
+      - cards-it/**
+      - cards-fr/**
+      - assets/Desert/cards*/**
+  workflow_dispatch:
+    inputs:
+      rerender:
+        description: Recompose even the reviewed French faces
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: kartomantik-assets-production
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'qw620istallri-png/DECKOMANTIK'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: f5922d2821f4c3dd654d10774bfb5661caa4fc68
+          path: .github/kko/assets
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: .github/kko
+      - run: node .github/kko/node_modules/playwright/cli.js install --only-shell chromium
+      - run: node .github/kko/build.cjs out
+        env:
+          RERENDER: ${{ inputs.rerender || 'false' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kko-images
+          path: out/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/kko/deploy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: .github/kko/deploy
+      - uses: actions/download-artifact@v4
+        with:
+          name: kko-images
+          path: out
+      - name: Publish only the validated image directory
+        working-directory: .github/kko/deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.KKO_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.KKO_CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          test "$(find ../../../out -type f | wc -l)" = 3196
+          test -f ../../../out/_headers
+          ./node_modules/.bin/wrangler pages deploy ../../../out --project-name=kartomantik-assets --branch=main --commit-hash="$GITHUB_SHA" --commit-message="Approved KKO catalog" --commit-dirty=true
+      - name: Check public catalog and images
+        run: node .github/kko/deploy/check.cjs out

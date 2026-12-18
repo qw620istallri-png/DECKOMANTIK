@@ -1,0 +1,5 @@
+/assets/
+/out/
+/seed.tmp.cjs
+/node_modules/
+/deploy/node_modules/

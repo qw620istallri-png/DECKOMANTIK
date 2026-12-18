@@ -1,0 +1,13 @@
+/v1/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
+
+/cards/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+  X-Content-Type-Options: nosniff
+
+/catalog.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache
