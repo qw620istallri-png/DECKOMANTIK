@@ -57,7 +57,7 @@ async function zoomCard(c){
  const zoom=document.createElement('dialog')
  zoom.id='artZoom'
  zoom.setAttribute('aria-label',label(c))
- zoom.setAttribute('aria-description',txt(c).effect)
+ zoom.setAttribute('aria-description',CardMarkdown.plain(txt(c).effect))
  zoom.innerHTML='<button autofocus class="icon" aria-label="'+esc(tr('Fermer'))+'">'+icon('x')+'</button><div class="inspectArt"></div>'
  document.body.append(zoom)
  zoom.onclose=()=>zoom.remove()

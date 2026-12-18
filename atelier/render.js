@@ -112,14 +112,19 @@ const printedSymbol=/^\{[PC]:[GBPYRHT]\}$/
 const splitSymbol=/(\{[PC]:[GBPYRHT]\})/
 const graphemes=typeof Intl.Segmenter==='function'?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null
 function paragraphs(text){
- const blocks=text.split('\n').map(line=>{
-  const raw=line.trim()
-  const bullet=/^(?:[•·●▪*-]|[–—]|\d{1,3}\+?(?:[.):]|\s*[-–—]))\s+/u.test(raw)
-  const prefix=raw.match(/^(.{0,39}?)\{[PC]:[GBPYRHT]\}/u)?.[1]?.toLowerCase()
-  return {raw,bullet,prefix}
- })
- return blocks.map(({raw,bullet,prefix},i)=>{
-  const left=bullet||prefix===''||prefix!==undefined&&[blocks[i-1],blocks[i+1]].some(b=>b?.prefix===prefix)
+ return text.split('\n').map(line=>{
+  const runs=CardMarkdown.parts(line.trim()),styles=[]
+  let raw=''
+  for(const {text,tags} of runs){
+   for(let i=0;i<text.length;i++){
+    const ch=text[i]
+    if((ch===' '||ch==='\t')&&raw.endsWith(' '))continue
+    raw+=ch==='\t'?' ':ch
+    styles.push(tags)
+   }
+  }
+  // Icons are inline glyphs, not list markers. Only explicit lists align left.
+  const left=/^(?:[•·●▪*-]|[–—]|\d{1,3}\+?(?:[.):]|\s*[-–—]))\s+/u.test(raw)
   const words=[]
   for(const s of raw.split(/[ \t]+/).filter(Boolean)){
    const last=words.at(-1)
@@ -127,26 +132,49 @@ function paragraphs(text){
     words[words.length-1]+= ' '+s
    }else words.push(s)
   }
-  return {left,words:words.map(word=>word.split(splitSymbol).filter(Boolean))}
+  // Split inside a word only at style or symbol boundaries. Emphasis never
+  // inserts a space or creates a new line break opportunity.
+  let cursor=0
+  const tokens=words.map(word=>{
+   const pieces=[]
+   for(const chunk of word.split(splitSymbol).filter(Boolean)){
+    const end=cursor+chunk.length
+    while(cursor<end){
+     const start=cursor,tags=styles[start]
+     if(printedSymbol.test(chunk))cursor=end
+     else{cursor++;while(cursor<end&&styles[cursor]===tags)cursor++}
+     pieces.push({text:raw.slice(start,cursor),tags})
+    }
+   }
+   cursor++
+   return pieces
+  })
+  return {left,words:tokens}
  })
 }
 function drawRules(g,s,m,icons,lang){
  const top=m?854:946,bottom=m?1129:1258,height=bottom-top
  const blocks=paragraphs(effectTokens(s,m))
- const symbol=t=>printedSymbol.test(t)?icons[codes.indexOf(t[3])+(t[1]==='C'?7:0)]:null
+ const symbol=({text})=>printedSymbol.test(text)?icons[codes.indexOf(text[3])+(text[1]==='C'?7:0)]:null
  // At display sizes, leave a little more air between letters and at both edges.
- const setFont=size=>{
-  g.font='500 '+(size*1.08)+'px Alegreya,Georgia,serif'
+ let activeFont=''
+ const setFont=(size,tags=[])=>{
+  const font=(tags.includes('em')?'italic ':'')+(tags.includes('strong')?'700 ':'500 ')+(size*1.08)+'px Alegreya,Georgia,serif'
+  if(activeFont===font)return
+  g.font=activeFont=font
   g.letterSpacing=Math.max(0,size-39)*.2+'px'
  }
  function layout(size){
   setFont(size)
   const width=778-Math.max(0,size-39)*7,widths=new Map()
   function measure(t){
-   if(!widths.has(t))widths.set(t,symbol(t)?size*.96:g.measureText(t).width)
-   return widths.get(t)
+   if(symbol(t))return size*.96
+   setFont(size,t.tags)
+   const key=activeFont+'|'+t.text
+   if(!widths.has(key))widths.set(key,g.measureText(t.text).width)
+   return widths.get(key)
   }
-  const space=measure(' '),rows=[],step=size*(size<29?1.09:1.07)+Math.max(0,size-41)*.4
+  const space=measure({text:' ',tags:[]}),rows=[],step=size*(size<29?1.09:1.07)+Math.max(0,size-41)*.4
   for(const block of blocks){
    const parts=[]
    for(const word of block.words){
@@ -155,8 +183,11 @@ function drawRules(g,s,m,icons,lang){
     // Exceptional, unspaced strings: split on graphemes, never on a symbol.
     if(size>11)return null
     for(const t of word){
-     const chunks=symbol(t)?[t]:graphemes?Array.from(graphemes.segment(t),v=>v.segment):[...t]
-     for(const chunk of chunks)parts.push({tokens:[chunk],w:measure(chunk),gap:0})
+     const chunks=symbol(t)?[t.text]:graphemes?Array.from(graphemes.segment(t.text),v=>v.segment):[...t.text]
+     for(const text of chunks){
+      const chunk={text,tags:t.tags}
+      parts.push({tokens:[chunk],w:measure(chunk),gap:0})
+     }
     }
    }
    const first=rows.length
@@ -174,7 +205,7 @@ function drawRules(g,s,m,icons,lang){
     const prev=rows[i-1],last=rows[i]
     while(prev.words.length>1&&last.w<width*(block.left ? .30 : .49)){
      const p=prev.words.at(-1),old=prev.w-p.gap-p.w,wide=last.w+p.w+last.words[0].gap
-     if(!p.gap||wide>width||old<wide*.84||/^[,.;:!?…%)\]»”]/u.test(p.tokens[0]))break
+     if(!p.gap||wide>width||old<wide*.84||/^[,.;:!?…%)\]»”]/u.test(p.tokens[0].text))break
      last.words.unshift(prev.words.pop());prev.w=old;last.w=wide
     }
    }
@@ -200,12 +231,18 @@ function drawRules(g,s,m,icons,lang){
  g.textAlign='left'
  for(const row of rows){
   let x=500-(row.left?width:row.w)/2
+  let strikeEnd=null
   for(const [i,p] of row.words.entries()){
    if(i)x+=p.gap
    for(const t of p.tokens){
     const im=symbol(t),w=measure(t)
     if(im)drawContain(g,im,x+w/2,y-size*.34,w,size)
-    else g.fillText(t,x,y)
+    else g.fillText(t.text,x,y)
+    if(t.tags.includes('s')){
+     const start=strikeEnd??x
+     strikeEnd=x+w
+     g.fillRect(start,y-size*.29,strikeEnd-start,Math.max(1,size*.052))
+    }else strikeEnd=null
     x+=w
    }
   }

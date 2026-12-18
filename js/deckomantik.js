@@ -996,8 +996,7 @@ function effectSymbolUsesCost(text,index,card=null,mode='auto'){
 }
 function renderEffectSymbols(value,card=null,mode='auto'){const text=String(value??''),matcher=/\{(?:([PC]):)?([GBPYRTH])\}|[🌿💧🔮⚡🔥🌈🔘]/gu;let html='',cursor=0;for(const match of text.matchAll(matcher)){const index=match.index??0,symbol=match[2]||effectTemperamentEmoji[match[0]]||'',item=temperamentDefs.find(entry=>entry.symbol===symbol),useCost=match[1]?match[1]==='C':effectSymbolUsesCost(text,index,card,mode),src=useCost?(item?.costIcon||item?.icon):temperamentAssetUrl(item);html+=esc(text.slice(cursor,index));html+=item?`<span class="effect-temperament ${useCost?'effect-cost-symbol':'effect-identity-symbol'}" data-temp="${esc(item.id)}" title="${esc(temperamentLabel(item))}"><img class="effect-temperament-icon ${useCost?'cost-symbol-icon':'temperament-symbol-icon'}" src="${esc(src)}" alt="${esc(temperamentLabel(item))}" decoding="async"></span>`:esc(match[0]);cursor=index+match[0].length}return html+esc(text.slice(cursor))}
 function renderKeywordText(value,card=null){
- if(card?.creation){
-  const text=String(value??'')
+ if(card?.creation)return CardMarkdown.html(value,text=>{
   let cursor=0,html=''
   for(const {start,end,id} of cardKeywords(text,card.creation.lang)){
    html+=renderEffectSymbols(text.slice(cursor,start),card)
@@ -1005,7 +1004,7 @@ function renderKeywordText(value,card=null){
    cursor=end
   }
   return html+renderEffectSymbols(text.slice(cursor),card)
- }
+ })
  const text=String(value??''),aliases=ruleAliases();if(!text||!aliases.length)return renderEffectSymbols(text,card);const byAlias=new Map(aliases.map(item=>[item.value.toLocaleLowerCase(language),item.term])),pattern=aliases.map(item=>ruleRegexEscape(item.value)).join('|'),matcher=new RegExp(`(?<![\\p{L}\\p{N}_])(${pattern})(?![\\p{L}\\p{N}_])`,'giu');let html='',cursor=0;for(const match of text.matchAll(matcher)){const index=match.index??0,term=byAlias.get(match[0].toLocaleLowerCase(language));html+=renderEffectSymbols(text.slice(cursor,index),card);html+=term?`<button type="button" class="rule-keyword" data-rule-term="${esc(term.id)}" aria-describedby="ruleTooltip">${renderEffectSymbols(match[0],card)}</button>`:renderEffectSymbols(match[0],card);cursor=index+match[0].length}return html+renderEffectSymbols(text.slice(cursor),card)}
 function ruleTooltipFor(button){return button?.closest?.('dialog')?.querySelector?.('[data-dialog-rule-tooltip]')||$('#ruleTooltip')}
 function hideRuleTooltip(){$$('.rule-tooltip').forEach(tooltip=>{tooltip.classList.remove('show');tooltip.setAttribute('aria-hidden','true')})}

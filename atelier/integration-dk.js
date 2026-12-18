@@ -78,7 +78,7 @@ const DKWorkshop=(()=>{
  async function start(){
   index(await read(),true)
   const backup=location.hash==='#backup'
-  await script('js/deckomantik.js?v=atelier14')
+  await script('js/deckomantik.js?v=md21')
   if(backup){history.replaceState(null,'',location.pathname);DKBackup.open()}
   const syncFresh=()=>{
    refresh().catch(e=>console.warn(e))
@@ -94,7 +94,7 @@ const DKWorkshop=(()=>{
   while(running<2&&queue.length){
    const {key,c,placeholder}=queue.shift()
    running++
-   renderer??=Promise.all(['assets/ART.js','assets/ASSETS.js','assets/COL.js','assets/EDITION_MARKS.js','render.js?v=atelier15'].map(x=>script('atelier/'+x)))
+   renderer??=Promise.all(['assets/ART.js','assets/ASSETS.js','assets/COL.js','assets/EDITION_MARKS.js','render.js?v=md21'].map(x=>script('atelier/'+x)))
     .then(()=>createProxyRenderer()).catch(e=>{renderer=null;throw e})
    renderer.then(async kit=>{
     const {view}=await kit.compose(c)

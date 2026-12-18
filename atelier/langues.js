@@ -160,6 +160,9 @@ Puissance|Power|Forza
 Coût|Cost|Costo
 Points|Points|Punti
 Texte de la carte|Card text|Testo della carta
+Gras|Bold|Grassetto
+Italique|Italic|Corsivo
+Barré|Strikethrough|Barrato
 Écrivez les effets de la carte…|Write card effects…|Scrivi gli effetti della carta…
 Mots-clés|Keywords|Parole chiave
 Rechercher…|Search…|Cerca…
