@@ -246,15 +246,15 @@ function formCard(){
  bindQuickEdition()
  if(m)bindSubtypes(c)
  $('#rarity').onchange=e=>change(()=>doc.rarity=e.target.value)
- if(c.type===types[1]){
+ if(!m){
   const area=$('[data-num=pts]').closest('label')
   area.classList.add('grey');area.querySelectorAll('button,input').forEach(el=>el.disabled=true)
  }
  $('#lang').onchange=e=>change(()=>switchCardLanguage(e.target.value),'',true)
  $('#type').onchange=e=>change(()=>{
   const was=isM(doc);doc.type=e.target.value
-  if(doc.type===types[1]||was&&!isM(doc))doc.points=0
-  if(!was&&isM(doc)){doc.points=5;if(!doc.symbols)doc.symbols=doc.colors[0]}
+  if(!isM(doc))doc.points=0
+  else if(!was){doc.points=5;if(!doc.symbols)doc.symbols=doc.colors[0]}
  },'',true)
  $('#dual').onclick=()=>change(()=>{
   if(two){
