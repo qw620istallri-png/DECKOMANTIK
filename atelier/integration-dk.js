@@ -94,7 +94,7 @@ const DKWorkshop=(()=>{
   while(running<2&&queue.length){
    const {key,c,placeholder}=queue.shift()
    running++
-   renderer??=Promise.all(['assets/ART.js','assets/ASSETS.js','assets/COL.js','assets/EDITION_MARKS.js','render.js?v=atelier14'].map(x=>script('atelier/'+x)))
+   renderer??=Promise.all(['assets/ART.js','assets/ASSETS.js','assets/COL.js','assets/EDITION_MARKS.js','render.js?v=atelier15'].map(x=>script('atelier/'+x)))
     .then(()=>createProxyRenderer()).catch(e=>{renderer=null;throw e})
    renderer.then(async kit=>{
     const {view}=await kit.compose(c)
@@ -136,12 +136,13 @@ const DKWorkshop=(()=>{
  }
  const copyQuery=card=>card.creation?'revision='+encodeURIComponent(card.creation.revision):'official='+encodeURIComponent(card.id)
  function bindCopy(dialog,card){
-  if(!fromAtelier||!libraryReadOnly)return
+  if(card.temporary||(!libraryReadOnly&&!canEditDeckFromLibrary()))return
   const button=document.createElement('button')
   button.type='button';button.id='copyToWorkshop';button.className='btn btn--pink'
-  button.textContent=text('Copier','Copy','Copia')
-  button.title=text('Copier dans l’Atelier','Copy to Workshop','Copia nel laboratorio')
-  button.onclick=()=>visit(copyQuery(card))
+  const edit=!fromAtelier&&card.creation
+  button.textContent=fromAtelier?text('Copier','Copy','Copia'):text('Ouvrir dans l’Atelier','Open in Workshop','Apri nel laboratorio')
+  button.title=edit?text('Modifier cette création','Edit this creation','Modifica questa creazione'):text('Copier dans l’Atelier','Copy to Workshop','Copia nel laboratorio')
+  button.onclick=()=>visit((edit?'edit=1&':'')+copyQuery(card))
   dialog.querySelector('.dialog-top-actions').prepend(button)
  }
  function visit(query=''){

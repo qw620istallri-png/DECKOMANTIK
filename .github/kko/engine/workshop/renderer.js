@@ -214,18 +214,22 @@ function paragraphs(text){
  })
 }
 function drawRules(g,s,m,icons,lang){
- const top=m?846:946,bottom=m?1121:1258,width=778,height=bottom-top
+ const top=m?854:946,bottom=m?1129:1258,height=bottom-top
  const blocks=paragraphs(effectTokens(s,m))
  const symbol=t=>printedSymbol.test(t)?icons[codes.indexOf(t[3])+(t[1]==='C'?7:0)]:null
- const setFont=size=>{g.font='500 '+(size*1.08)+'px Alegreya,Georgia,serif'}
+ // At display sizes, leave a little more air between letters and at both edges.
+ const setFont=size=>{
+  g.font='500 '+(size*1.08)+'px Alegreya,Georgia,serif'
+  g.letterSpacing=Math.max(0,size-39)*.2+'px'
+ }
  function layout(size){
   setFont(size)
-  const widths=new Map()
+  const width=778-Math.max(0,size-39)*7,widths=new Map()
   function measure(t){
    if(!widths.has(t))widths.set(t,symbol(t)?size*.96:g.measureText(t).width)
    return widths.get(t)
   }
-  const space=measure(' '),rows=[],step=size*(size<29?1.09:1.07)
+  const space=measure(' '),rows=[],step=size*(size<29?1.09:1.07)+Math.max(0,size-41)*.4
   for(const block of blocks){
    const parts=[]
    for(const word of block.words){
@@ -259,11 +263,11 @@ function drawRules(g,s,m,icons,lang){
    }
    if(rows.length*step>height)return null
   }
-  return {rows,step,size,measure}
+  return {rows,step,size,measure,width}
  }
  // Line count cannot decrease as the font grows. Re-measure at the chosen
  // size so that wrapping and painting use the same font on each device.
- let lo=11,hi=45,best=null
+ let lo=11,hi=43,best=null
  while(lo<=hi){
   const mid=(lo+hi)>>1,plan=layout(mid)
   if(plan){best=plan;lo=mid+1}else hi=mid-1
@@ -273,7 +277,7 @@ function drawRules(g,s,m,icons,lang){
   g.fillText(({en:'Text too long for the card',it:'Testo troppo lungo per la carta'})[lang]||'Texte trop long pour le cadre',500,(top+bottom)/2)
   return {overflow:true,small:true}
  }
- const {rows,size,step,measure}=best
+ const {rows,size,step,measure,width}=best
  setFont(size)
  let y=top+(height-rows.length*step)/2+size*.87
  g.textAlign='left'
@@ -299,11 +303,17 @@ async function compose(c,compact=false){
  const [,a,f1,f2,j,...symbols]=await Promise.all([fontsReady,loadImg(artSrc(c)),loadImg(ASSETS[frameKey(m,l)]),r?loadImg(ASSETS[frameKey(m,r)]):null,loadImg(ASSETS['p'+gem]),...codes.map(k=>loadImg(m?ASSETS['s'+k]:costSrc(k))),...codes.map(k=>loadImg(ASSETS['s'+k])),...codes.map(k=>loadImg(costSrc(k)))])
  const el=canvas(),g=el.getContext('2d')
  g.imageSmoothingQuality='high'
- // Le recadrage des cartes sources exclut le titre et les anciens bandeaux.
- const src=c.image?[0,0,1,1]:[.134,.148,.732,.393]
- const [x,y,w,h]=src.map((v,i)=>v*(i%2?a.height:a.width))
- const scale=Math.max(762/w,605/h)*(c.zoom||1),ww=762/scale,hh=605/scale
- g.drawImage(a,x+(w-ww)*((c.x??50)/100),y+(h-hh)*((c.y??50)/100),ww,hh,119,174,762,605)
+ // Printed source cards already share the frame coordinates. Keep the
+ // original registration unless the author explicitly cropped the artwork.
+ const original=!c.image&&ART[c.art]&&(c.zoom??1)===1&&(c.x??50)===50&&(c.y??50)===50
+ if(original){
+  g.drawImage(a,119*a.width/1000,174*a.height/1400,762*a.width/1000,605*a.height/1400,119,174,762,605)
+ }else{
+  const src=c.image?[0,0,1,1]:[.134,.148,.732,.393]
+  const [x,y,w,h]=src.map((v,i)=>v*(i%2?a.height:a.width))
+  const scale=Math.max(762/w,605/h)*(c.zoom||1),ww=762/scale,hh=605/scale
+  g.drawImage(a,x+(w-ww)*((c.x??50)/100),y+(h-hh)*((c.y??50)/100),ww,hh,119,174,762,605)
+ }
  band(g,l==='T'?pearlFrame(f1,m):f1,r==='T'?pearlFrame(f2,m):f2)
  tonePaper(g,m,l,r)
  g.textAlign='center';g.fillStyle='#130b08'
@@ -326,9 +336,16 @@ async function compose(c,compact=false){
  do{g.font=`400 ${fs}px Georgia,serif`;fs--}while(fs>19&&g.measureText(kind).width>730)
  g.save();g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=5;g.shadowOffsetY=2;g.fillStyle='#fff9d8'
  g.fillText(kind,500,793+fs*.37,733);g.restore()
+ g.save()
  const flags=drawRules(g,t.effect,m,symbols.slice(7),c.lang)
- const width=Math.min(m?96:84,700/Math.max(1,c.symbols.length))
- ;[...c.symbols].forEach((k,i)=>drawContain(g,symbols[codes.indexOf(k)],500+(i-(c.symbols.length-1)/2)*width,m?1171:884,width,Math.min(width,94)))
+ g.restore()
+ // Match the printed spacing, including the narrower red drops.
+ const room=700/Math.max(1,c.symbols.length)
+ const pitch=Math.min(m?(/^R+$/.test(c.symbols)?78:88):84,room)
+ ;[...c.symbols].forEach((k,i)=>{
+  const box=m?Math.min(k==='G'?90:94,room):pitch
+  drawContain(g,symbols[codes.indexOf(k)],500+(i-(c.symbols.length-1)/2)*pitch,m?1179:884,box,box)
+ })
  if(m){
   drawGem(g,j,gem)
   g.save();g.font='bold 54px Cambria,"Times New Roman",serif';g.fillStyle='#fff7e2';g.strokeStyle='#170f0b';g.lineWidth=2.7

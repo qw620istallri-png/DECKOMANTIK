@@ -89,7 +89,11 @@ dialog.dk-tools{width:min(680px,95vw);box-shadow:5px 5px 0 var(--ink)}
 @media(max-width:700px){#dialog .large-card{margin-top:12px}}
 #dialog .details .effect{white-space:pre-line;overflow-wrap:anywhere}
 #copyToWorkshop{min-height:32px;padding:4px 12px;font-size:14px}
-@media(max-width:480px){#copyToWorkshop{padding:4px 8px;font-size:13px}}
+@media(max-width:480px){
+ #copyToWorkshop{padding:4px 8px;font-size:13px;white-space:normal;line-height:1.15}
+ #dialog .dialog-top:has(#copyToWorkshop){align-items:center;gap:6px}
+ #dialog .dialog-top:has(#copyToWorkshop)>.eyebrow{margin:0;max-width:38%;white-space:normal;overflow-wrap:anywhere}
+}
 @media(max-width:780px){
  .home-quick-links:has(#homeWorkshopTop) :is(#homeLibraryTop,#homeWorkshopTop){order:-1}
 }

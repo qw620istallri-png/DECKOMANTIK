@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 9e119ed4490046e2bec2981cbf666228eb0e981d
+          ref: 38cee48242516f32b13ca1f58fdb7f9e5f31cd42
           path: .github/kko/assets
           persist-credentials: false
       - uses: actions/setup-node@v4
