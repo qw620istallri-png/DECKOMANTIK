@@ -170,7 +170,6 @@ function mode(k){
  $('#theme').title='Thème '+({dark:'sombre',cream:'papier',light:'clair'})[k]+' · Changer'
 }
 async function start(){
- localStorage.setItem('dk-atelier-active-v1','1')
  $$('[data-i]').forEach(b=>{b.insertAdjacentHTML('afterbegin',icon(b.dataset.i));if(b.title)b.setAttribute('aria-label',b.title)})
  mode(theme)
  $('#theme').onclick=()=>mode(({cream:'dark',dark:'light',light:'cream'})[theme])

@@ -130,7 +130,6 @@ const DKBackup=(()=>{
    manual[k]=[...new Set([...(manual[k]||[]),...v])]
   }
   const storage=[[folderKey,JSON.stringify(cardFolders)],[orderKey,JSON.stringify(manual)]]
-  if(cards.length||p.work)storage.push(['dk-atelier-active-v1','1'])
   let draft
   const prior=records.find(c=>c.draft)
   if(p.work){

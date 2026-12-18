@@ -235,7 +235,6 @@ const DeckTransfer=(()=>{
     }
    })
   }catch(e){Object.assign(store,prior);for(const v of plan.add)byId.delete(prefix+v.revision);throw e}
-  try{localStorage.setItem('dk-atelier-active-v1','1')}catch{}
   state=target;starterDraft=null;libraryTargetGroup=null
   if(linkedBoard)activeBoardId=linkedBoard.id
   if(link){sharedPayload=null;history.replaceState(null,'',location.href.split('#')[0])}

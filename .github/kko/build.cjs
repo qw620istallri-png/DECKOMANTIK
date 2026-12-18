@@ -53,7 +53,7 @@ for(const [id,[setId,n]] of Object.entries(approved)){
   const print={id,art:id,number:String(n),setId,setTotal:beta?300:150,setCode:beta?'BETA':'ID',artist:c.artist,type:c.type,points:c.points,colors,symbols,lang,texts:{[lang]:{name:t.name,effect:(t.effect||'').replace(/\r/g,''),sub:t.subType||''}}}
   // Use the reviewed French original render while all of its inputs are unchanged.
   const baseline=templates[id]
-  const reviewed=!native&&lang==='fr'&&baseline?.typography==='volute-0.2-alegreya-500'&&baseline.input===sha(JSON.stringify(print))&&
+  const reviewed=!native&&lang==='fr'&&baseline?.typography==='volute-0.2-alegreya-500-shadow'&&baseline.input===sha(JSON.stringify(print))&&
    baseline.art===shared['workshop/art/'+id+'.webp']&&process.env.RERENDER!=='true'
   if(reviewed){
    native=path.join(assets,'fr',id+'.webp')

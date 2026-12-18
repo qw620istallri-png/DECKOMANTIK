@@ -6,7 +6,6 @@ const DKWorkshop=(()=>{
  let running=0
  let renderer=null,selectedSet=''
  let draftName='',loaded=''
- const active=()=>versions.length>0||!!draftName||localStorage.getItem('dk-atelier-active-v1')==='1'
  const text=(fr,en,it)=>({fr,en,it}[document.documentElement.lang]||fr)
  function script(src){
   if(!scripts.has(src))scripts.set(src,new Promise((ok,no)=>{
@@ -79,24 +78,23 @@ const DKWorkshop=(()=>{
  async function start(){
   index(await read(),true)
   const backup=location.hash==='#backup'
-  await script('js/deckomantik.js?v=rc13')
+  await script('js/deckomantik.js?v=atelier14')
   if(backup){history.replaceState(null,'',location.pathname);DKBackup.open()}
   const syncFresh=()=>{
-   if(view==='decks'&&document.querySelector('#homeLibraryTop')&&active()!==!!document.querySelector('#homeWorkshopTop'))renderDecksPage()
    refresh().catch(e=>console.warn(e))
   }
   window.addEventListener('focus',syncFresh)
   window.addEventListener('pageshow',syncFresh)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncFresh()})
-  window.addEventListener('storage',e=>{if(e.key==='dk-library-change'||e.key==='dk-atelier-active-v1')syncFresh()})
-  if(location.hash==='#creations'&&active())openLibraryStandalone({section:'atelier'})
+  window.addEventListener('storage',e=>{if(e.key==='dk-library-change')syncFresh()})
+  if(location.hash==='#creations')openLibraryStandalone({section:'atelier'})
  }
  // Only two full-resolution canvases in flight, even when a large deck opens.
  function pump(){
   while(running<2&&queue.length){
    const {key,c,placeholder}=queue.shift()
    running++
-   renderer??=Promise.all(['assets/ART.js','assets/ASSETS.js','assets/COL.js','assets/EDITION_MARKS.js','render.js?v=volute02'].map(x=>script('atelier/'+x)))
+   renderer??=Promise.all(['assets/ART.js','assets/ASSETS.js','assets/COL.js','assets/EDITION_MARKS.js','render.js?v=atelier14'].map(x=>script('atelier/'+x)))
     .then(()=>createProxyRenderer()).catch(e=>{renderer=null;throw e})
    renderer.then(async kit=>{
     const {view}=await kit.compose(c)
@@ -154,7 +152,6 @@ const DKWorkshop=(()=>{
  function sync(){
   const tabs=document.querySelector('#libraryTabs'),inDeck=!libraryReadOnly&&canEditDeckFromLibrary()
   let tab=document.querySelector('#libraryTabWorkshop')
-  if(!active()&&!tab)return
   if(!tab){
    tab=document.createElement('button');tab.id='libraryTabWorkshop';tab.type='button';tab.setAttribute('role','tab')
    tabs.append(tab)
@@ -216,7 +213,7 @@ const DKWorkshop=(()=>{
   for(const input of document.querySelectorAll('.customMark'))input.checked=marks.has(input.value)
  }
  function bind(root){
-  if(!libraryReadOnly||!active())return
+  if(!libraryReadOnly)return
   for(const el of root.querySelectorAll('article[data-library-drag]')){
    const card=byId.get(el.dataset.libraryDrag)
    if(!card||librarySection==='binder')continue
@@ -244,7 +241,7 @@ const DKWorkshop=(()=>{
    el.append(actions)
   }
  }
- return {start,active,fromAtelier,returnToAtelier,bindCopy,asCard,read,refresh,resetFilter:()=>{selectedSet=""},versions,current,proxy,sync,bind,visit,filtered:()=>selectedSet?current.filter(c=>(c.creation.setId||'atelier')===selectedSet):current}
+ return {start,fromAtelier,returnToAtelier,bindCopy,asCard,read,refresh,resetFilter:()=>{selectedSet=""},versions,current,proxy,sync,bind,visit,filtered:()=>selectedSet?current.filter(c=>(c.creation.setId||'atelier')===selectedSet):current}
 })()
 DKWorkshop.start().catch(err=>{
  console.error(err)

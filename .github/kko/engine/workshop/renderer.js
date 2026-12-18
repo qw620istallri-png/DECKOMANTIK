@@ -324,8 +324,8 @@ async function compose(c,compact=false){
  const kind=typeName(c)+(m&&t.sub.trim()?' '+t.sub.trim():'')
  let fs=46
  do{g.font=`400 ${fs}px Georgia,serif`;fs--}while(fs>19&&g.measureText(kind).width>730)
- g.save();g.shadowColor='#000';g.shadowBlur=7;g.shadowOffsetY=2;g.fillStyle='#fff9d8';g.strokeStyle='#312824';g.lineWidth=2
- g.strokeText(kind,500,793+fs*.37,733);g.fillText(kind,500,793+fs*.37,733);g.restore()
+ g.save();g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=5;g.shadowOffsetY=2;g.fillStyle='#fff9d8'
+ g.fillText(kind,500,793+fs*.37,733);g.restore()
  const flags=drawRules(g,t.effect,m,symbols.slice(7),c.lang)
  const width=Math.min(m?96:84,700/Math.max(1,c.symbols.length))
  ;[...c.symbols].forEach((k,i)=>drawContain(g,symbols[codes.indexOf(k)],500+(i-(c.symbols.length-1)/2)*width,m?1171:884,width,Math.min(width,94)))
