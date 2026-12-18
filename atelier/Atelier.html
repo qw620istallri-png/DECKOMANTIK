@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">
+<title>Atelier de cartes · DeckomantiK</title><link rel="icon" href="assets/dk.png"><link rel="stylesheet" href="atelier.css"><link rel="stylesheet" href="bureau.css">
+<link rel="stylesheet" href="../styles/raretes.css"><link rel="stylesheet" href="../styles/desert-textures.css"><script defer src="../generated/desert-textures.js"></script><link rel="stylesheet" href="atelier-p05.css"><link rel="stylesheet" href="import-tableur.css"><link rel="stylesheet" href="details.css"></head><body>
+<header><a class="brand" id="home" href="../index.html" title="Accueil"><img src="assets/dk.png" alt="">DeckomantiK</a><span class="division"></span><h1>Atelier de cartes</h1>
+<div class="grow"></div>
+<button id="new" title="Nouvelle carte" data-i="plus">Nouvelle carte</button>
+<button id="load" data-i="library" title="Bibliothèque">Bibliothèque</button>
+<button id="myDecks" data-i="folder-open" title="Mes decks">Mes decks</button>
+<button id="import" title="Importer" data-i="file-up">Importer</button><button id="topExport" title="Exporter" data-i="download">Exporter</button>
+<span class="division"></span><select id="uiLang" aria-label="Langue du site" title="Langue du site"><option value="fr">FR</option><option value="en">EN</option><option value="it">IT</option></select><button id="panelSwitch" data-i="folder" class="icon" title="Mes créations"></button><button id="theme" class="icon" title="Changer de thème" data-i="moon"></button>
+</header>
+<main>
+<section id="studio" aria-label="Rendu de la carte">
+<div class="studioTools"><div class="switch" id="view"><button value="full" aria-pressed="true">Carte entière</button><button value="compact" aria-pressed="false">Plateau KKO</button></div>
+<button class="icon" id="zoom" title="Agrandir la carte" data-i="maximize-2"></button></div>
+<div class="stage"><div class="backdrop"></div><button id="canvasBtn" title="Inspecter la carte" aria-label="Inspecter la carte"><canvas id="card" width="1000" height="1400"></canvas></button></div>
+<div class="studioFoot"><button id="changeArt" data-i="image">Illustration</button><button id="compare" data-i="scan-eye" hidden>Comparer</button><button id="png" class="icon" title="Télécharger la vue en PNG" data-i="download"></button></div>
+</section>
+<section id="editor" aria-label="Édition">
+<div class="editTop"><div class="tabs" id="tabs"><button value="card" data-i="square-pen" aria-pressed="true">Carte</button><button value="image" data-i="image">Illustration</button><button value="edition" data-i="tags">Extension</button><button value="history" data-i="history">Versions</button></div>
+<div class="grow"></div><button id="undo" class="icon" title="Annuler" data-i="undo-2"></button><button id="redo" class="icon" title="Rétablir" data-i="redo-2"></button></div>
+<div id="fields"></div>
+<div class="actions"><div id="state" role="status"></div><div class="grow"></div>
+<button id="export" data-i="download">Partager</button><button class="primary" id="save" data-i="save">Enregistrer</button></div>
+</section><aside id="files"><div class="filesTop">Mes créations<span id="fileCount"></span><span class="grow"></span><button class="icon" id="hideFiles" data-i="x" title="Fermer"></button></div><div class="fileTools"><label class="search" for="findFile"><input id="findFile" type="search" placeholder="Rechercher…" aria-label="Recherche"></label><button class="icon" id="addFolder" title="Nouveau dossier" data-i="plus"></button></div><div id="folders"></div><div class="fileStrip"><button id="order" class="link">Récentes</button><span class="grow"></span><button class="link" id="listAll" data-i="layout-grid">Bibliothèque</button></div><div id="fileList"></div><div id="fileActions"></div></aside></main>
+<dialog id="modal"><div class="modalHead"><h2 id="modalTitle"></h2><button class="icon" id="close" title="Fermer" data-i="x"></button></div><div id="body"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="file" hidden accept=".xlsx,.ods,.json"><input type="file" id="localArt" hidden accept="image/png,image/webp,image/jpeg">
+<script src="vendor/fflate.js"></script><script src="assets/ICONS.js"></script><script src="assets/COL.js"></script><script src="../data/rules-core.js"></script><script src="mots-cles.js"></script><script src="assets/TERMS.js"></script><script src="assets/BASE.js"></script><script src="assets/ASSETS.js"></script><script src="assets/ART.js"></script><script src="finitions.js"></script><script src="assets/EDITION_MARKS.js"></script><script src="render.js"></script><script>const {compactFace,$,$$,langs,names,types,codes,emojis,esc,txt,label,typeName,isM,normalize,clone,uid,artSrc,loadImg,canvas,fontsReady,compose,effectTokens}=createProxyRenderer()</script><script src="tableurs.js"></script><script src="lecture-classeur.js"></script><script src="colonnes.js"></script><script src="import-tableur.js"></script><script src="reglages-classeur.js"></script><script src="atelier.js"></script><script src="bibliotheque.js"></script><script src="echange.js"></script><script src="dossiers.js"></script><script src="langues.js"></script><script src="extensions.js"></script><script src="symboles.js"></script><script src="passerelle.js"></script><script src="details.js"></script><script>preparePrintedSymbols().then(start)</script>
+</body></html>

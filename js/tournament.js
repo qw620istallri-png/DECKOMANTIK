@@ -256,7 +256,7 @@
     if(!cardPreview){cardPreview=document.createElement('aside');cardPreview.id='tCardPreview';cardPreview.className='t-card-hover';cardPreview.setAttribute('role','tooltip')}
     if(previewAnchor!==anchor)hideCardPreview();previewAnchor=anchor;previewPointer=pointer;
     const host=dialog.open?dialog:document.body;if(cardPreview.parentNode!==host)host.append(cardPreview);
-    const image=card.translations?.[lang]?.image||card.image;
+    const image=DKFaces.image(card,lang);
     cardPreview.innerHTML=`${image?`<img src="${esc(new URL(image,base).href)}" alt="${esc(cardName(card.id))}">`:`<p>${esc(t('previewUnavailable'))}</p>`}<strong>${esc(cardName(card.id))}</strong><span class="vh">${esc(card.translations?.[lang]?.effect||card.effect||'')}</span>`;
     cardPreview.hidden=false;cardPreview.setAttribute('aria-hidden','false');anchor.setAttribute('aria-describedby',cardPreview.id);
     const img=cardPreview.querySelector('img');if(img){img.onload=positionCardPreview;img.onerror=()=>{if(card.image&&img.src!==new URL(card.image,base).href){img.src=new URL(card.image,base).href;return}img.replaceWith(document.createTextNode(t('previewUnavailable')));positionCardPreview()}}

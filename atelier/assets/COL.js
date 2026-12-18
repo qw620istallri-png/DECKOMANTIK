@@ -1,0 +1,1 @@
+const COL={"G":{"name":"Flegmatique","key":"phlegmatic"},"B":{"name":"Vitreux","key":"vitreous"},"P":{"name":"Mélancolique","key":"melancholic"},"Y":{"name":"Capricieux","key":"capricious"},"R":{"name":"Colérique","key":"choleric"},"H":{"name":"Creux","key":"hollow"},"T":{"name":"Transcendant","key":"transcendent"}}

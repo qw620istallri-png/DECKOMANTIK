@@ -35,8 +35,10 @@
     if(!deck)issues.push({code:'missingDeck'});
     if(main.length!==r.mainSize)issues.push({code:'deckSize',value:main.length,limit:r.mainSize});
     if(side.length>r.sideSize)issues.push({code:'sideSize',value:side.length,limit:r.sideSize});
-    if(points>r.maxPoints)issues.push({code:'deckPoints',value:points,limit:r.maxPoints});
+    const limit=r.maxPoints+(main.includes('40lqhpf5xr5v5sk_en')?50:0);
+    if(points>limit)issues.push({code:'deckPoints',value:points,limit});
     if(known.some(c=>!c))issues.push({code:'unknownCards'});
+    if(known.some(c=>c?.creation))issues.push({code:'customCards'});
     const names=known.filter(Boolean).map(c=>c.name.toLowerCase());
     if(new Set(all).size!==all.length||new Set(names).size!==names.length)issues.push({code:'singleton'});
     const banned=all.filter(id=>r.banned.includes(id));

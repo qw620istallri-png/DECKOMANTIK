@@ -1,0 +1,45 @@
+.bookDialog#modal{width:min(1020px,96vw)}
+.book{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr)}
+.bookSource,.bookTarget{padding:18px 22px;min-width:0}
+.bookTarget{border-left:1px solid var(--line);background:var(--page);gap:14px}
+.book h2{display:flex;align-items:center;gap:8px;margin:0;font:750 18px var(--head);overflow-wrap:anywhere;letter-spacing:normal;text-transform:none;color:var(--ink)}
+.book .keepNumbers,.book #editionHint[data-valid=true]{display:none}
+.book .editionPane{padding:0;border:0;margin:0;background:none}
+.book select,.book input{max-width:100%;text-overflow:ellipsis}
+.book label,.book .editionGrid>*{min-width:0}
+.book .editionGrid{grid-template-columns:1.35fr 1fr 1fr}
+.book input[readonly]{color:var(--muted);background:transparent}
+.bookOptions,.mapHead,.bookBar,.bookTab,#bookSheets{display:flex;align-items:center;gap:10px}
+.bookOptions label{flex:1}
+#bookSheets{margin:12px 0;overflow:auto;gap:5px}
+.bookTab{flex:none;max-width:100%;border:1px solid var(--line);gap:3px;padding:0 6px;background:var(--field)}
+.bookTab.current{border-color:var(--active);background:var(--wash);color:var(--active)}
+.bookTab button{min-height:32px;display:block;padding:4px;border:0;background:none;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapHead,.bookBar{justify-content:space-between}
+.mapHead{margin:10px 0 4px;font:650 16px var(--head)}
+.mapList{overflow:auto;max-height:clamp(170px,35dvh,410px);border:1px solid var(--line);background:var(--field);scrollbar-width:thin}
+.bookColumn{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,43%);align-items:center;gap:8px;padding:6px 9px;margin:0;font-size:14px}
+.bookColumn+.bookColumn{border-top:1px solid var(--line)}
+.bookColumn>span:first-child{text-align:center;color:var(--muted);font:13px monospace}
+.bookColumn b,.bookColumn small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.bookColumn small{color:var(--muted);font:13px/1.35 'Segoe UI',sans-serif}
+.bookColumn select{font-size:14px;padding:5px;min-height:34px}
+.bookColumn:has(option[value=""]:checked){background:var(--page);color:var(--muted)}
+.bookBar{padding:12px 22px;border-top:1px solid var(--line);background:var(--sheet);position:sticky;bottom:0;z-index:2}
+.bookBar .primary{flex:none}
+.bookBar p,#mappingHint,#numHint{margin:0;font-size:14px;overflow-wrap:anywhere}
+#mappingHint:not(:empty),#numHint{padding-top:8px;color:var(--active)}
+#numHint{border-top:1px solid var(--line);color:var(--muted)}
+@media(max-width:800px){
+.book{display:block}
+.bookTarget,.bookSource{border:0;padding:14px}
+.bookBar{padding:10px 14px;flex-wrap:wrap}
+.bookBar p,#bookCount{font-size:13px}
+.book .editionGrid{grid-template-columns:1fr 1fr}
+.book .editionGrid label:first-child{grid-column:span 2}
+.bookColumn{grid-template-columns:16px minmax(0,1fr) minmax(0,46%);gap:4px;padding-inline:5px}
+}
+.bookTab input[type=checkbox]{flex:none;width:17px;height:17px;min-height:0;margin:0 3px;padding:0;accent-color:var(--active);cursor:pointer}
+.bookTab{flex-shrink:0}
+@media(max-width:800px){#bookSheets{flex-wrap:wrap;max-height:92px}.bookBar .primary{width:100%}}
+.bookHelp{font-size:13px;margin:0 0 10px}

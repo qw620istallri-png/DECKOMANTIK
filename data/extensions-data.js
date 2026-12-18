@@ -37,7 +37,7 @@
     image: `assets/Desert/cards/${card.id}.webp`,
     temperaments: Object.freeze(card.temperaments),
     translations: Object.freeze({
-      it: Object.freeze(card.translations.it),
+      it: Object.freeze({...card.translations.it, image: `cards-it/${card.id}.webp`}),
       fr: Object.freeze(card.translations.fr)
     })
   })));

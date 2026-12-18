@@ -1,0 +1,48 @@
+.subSlot{position:relative;min-width:0}
+#subOptions{position:absolute;z-index:15;top:calc(100% + 3px);left:0;right:0;max-height:min(190px,29vh);overflow:auto;background:var(--field);border:1px solid var(--ink);box-shadow:0 6px 12px #0002;overscroll-behavior:contain;scrollbar-width:thin}
+#subOptions [role=option]{padding:7px 10px;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+#subOptions [role=option]:hover,#subOptions [aria-selected=true]{background:var(--wash);color:var(--active)}
+.printRow{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.printRow label,.printRow select{min-width:0;max-width:100%}
+#quickNo{font-variant-numeric:tabular-nums}
+#quickNo[aria-invalid=true]{border-color:#be3942;outline:1px solid #be3942}
+#symbolsPanel .symbolsRow img{width:22px;height:22px}
+#symbolsPanel .symbolsRow button{padding-block:0}
+@media(min-width:781px) and (max-height:820px){
+ #fields.editing{gap:5px;padding-block:6px}
+ #symbolsPanel .symbolsRow img{width:19px;height:19px}
+}
+@media(min-width:781px) and (max-height:725px){
+ #fields.editing{gap:3px}
+ #fields .keywords{min-height:44px}
+ #fields .editing input{height:30px}
+ #effect{height:56px}
+}
+@media(min-width:781px) and (max-height:667px){#fields.editing{overflow:auto}.editing .keywords{min-height:88px}}
+@media(max-width:780px){.printRow{gap:6px}#subOptions{left:auto;width:min(245px,86vw)}}
+
+#effect::highlight(atelier-terms){color:var(--active);background-color:var(--wash);text-decoration:underline}
+.compareViews strong{font-weight:750}
+.compareViews .inspectArt{cursor:zoom-in}
+#artZoom[open]{display:grid;place-items:center;grid-template: minmax(0,1fr) / minmax(0,1fr);position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-height:none;max-width:none;padding:0;margin:0;background:transparent;border:0;box-shadow:none;overflow:hidden;cursor:zoom-out}
+#artZoom::backdrop{background:rgb(12 11 15 / .66)}
+#artZoom>.inspectArt{margin:0;width:min(620px,88vw,63vh);width:min(620px,88vw,63dvh);max-width:none}
+#artZoom .inspectArt :is(img,canvas){display:block;width:100%;max-width:none;height:auto;margin:0}
+#artZoom>button{position:absolute;z-index:5;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));background:var(--paper);color:var(--ink)}
+@media(max-width:850px){#artZoom>.inspectArt{width:min(96vw,70vh);width:min(96vw,70dvh)}}
+.compareSize{position:sticky;top:0;z-index:3;display:flex;justify-content:center;gap:0;padding:12px 0;background:var(--sheet,var(--field));border-bottom:1px solid var(--line)}
+.compareSize button{font-size:14px;padding:5px 16px}
+.compareSize button+button{margin-left:-1px}
+.compareSize button[aria-pressed=true]{color:var(--active);background:var(--wash);border-color:var(--active);z-index:1}
+.compareViews{padding-top:14px}
+#modal .compareSize button[aria-pressed=true]{color:var(--ink)!important;background:var(--wash)!important;border-color:var(--active);box-shadow:inset 0 -3px var(--active);font-weight:700}
+@media(min-width:781px){
+ .compareViews .inspectArt{width:min(100%,520px,max(260px,calc((94dvh - 210px) / 1.4)))}
+ .compareSize:has([data-format=compact][aria-pressed=true])+.compareViews .inspectArt{width:min(100%,520px,max(280px,calc((94dvh - 210px) / 1.116)))}
+}
+#dkPanel{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;margin:0;border:0;border-radius:0;overflow:hidden}
+#dkPanel iframe{display:block;width:100%;height:100%;border:0}
+body:has(#dkPanel[open]){overflow:hidden}
+@media(max-width:1260px){header #myDecks,header #new,header #topExport,header #import{font-size:0;gap:0}header #myDecks svg,header #new svg,header #topExport svg,header #import svg{display:block}}
+@media(max-width:860px){header #load{font-size:0;gap:0}header #load svg{display:block!important}}
+@media(max-width:440px){header button:is(#new,#load,#myDecks,#import,#topExport,#theme,#panelSwitch){padding-inline:4px;min-width:28px;width:30px}}
