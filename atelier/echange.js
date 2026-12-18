@@ -6,7 +6,7 @@ function download(data,name){
 const fileName=c=>normalize(label(c)).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-v'+(c.version||'brouillon')
 function packet(list,full=false){
  return {app:'DeckomantiK',type:full?'atelier-backup':list.length===1?'custom-card':'custom-set',formatVersion:1,cards:list.map(v=>{
-  const c=clone(v);if(!full){delete c.note;delete c.archived}
+  const c=clone(full?v:withoutStarterTranslations(v));if(!full){delete c.note;delete c.archived}
   if(!c.revision){c.revision=uid();c.version=(latest(c.id)?.version||0)+1;c.parent=baseRev;c.stamp=Date.now()}
   return c
  })}
@@ -52,9 +52,9 @@ function shareMenu(selection){
  preferProfile()
  const act=(k,cb)=>b(k).onclick=async()=>{
   try{
-   const a=k==='excel'?pick().map(withoutStarterTranslations):pick()
+   const a=pick()
    if(!['backup','image'].includes(k)&&a.some(c=>!txt(c).name.trim()))throw Error('Saisissez un nom dans la langue active.')
-   const name=a.length===1?fileName(a[0]):'Atelier-'+a.length+'-cartes'
+   const name=a.length===1?fileName(['json','excel'].includes(k)?withoutStarterTranslations(a[0]):a[0]):'Atelier-'+a.length+'-cartes'
    feedback('');await cb(a,name)
   }catch(e){feedback(e.message)}
  }
@@ -176,7 +176,7 @@ function review(items,errors,sheet,dirs=[],back=null){
  const expected=librarySignature()
  const known=new Map(historyData.map(v=>[v.revision,v])),byId=new Map(collection().map(v=>[collectionKey(v),v])),refs=new Map()
  const rows=[];let same=0
- const fingerprint=c=>JSON.stringify([c.setId||'atelier',c.number,c.setCode||'AT',c.setTotal||0,c.rarity||"common",c.type,c.symbols,c.points,c.colors,c.texts.fr,c.texts.en,c.texts.it,c.art,c.artist,c.image||'',c.zoom,c.x,c.y])
+ const fingerprint=c=>JSON.stringify([c.setId||'atelier',c.number,c.setCode||'AT',c.setTotal||0,c.rarity||"common",c.type,c.symbols,c.points,c.colors,langs.map(l=>c.texts[l]&&[c.texts[l].name,c.texts[l].sub,c.texts[l].effect]),c.art,c.artist,c.image||'',c.zoom,c.x,c.y])
  for(let v of items.sort((a,b)=>a.version-b.version)){
   const key=collectionKey(v),occupied=v.number&&byId.get(key)
   const existing=sheet?occupied:known.get(v.revision)
@@ -211,7 +211,12 @@ function review(items,errors,sheet,dirs=[],back=null){
    for(const l of langs)if(JSON.stringify(existing.texts[l])!==JSON.stringify(v.texts[l]))diffs.push(l.toUpperCase()+' · '+[txt(existing,l).name,txt(existing,l).sub,txt(existing,l).effect].join(' ')+' → '+[txt(v,l).name,txt(v,l).sub,txt(v,l).effect].join(' '))
    detail=diffs.join(' / ')
   }
-  if(existing&&fingerprint(existing)===fingerprint(v)){same++;continue}
+  // A share may omit untouched translations from the same saved revision.
+  // Excel repairs must still create a new revision.
+  if(existing){
+   const incoming=fingerprint(v)
+   if(fingerprint(existing)===incoming||(!sheet&&fingerprint(withoutStarterTranslations(existing))===incoming)){same++;continue}
+  }
   if(!sheet){
    if(occupied&&occupied.id!==v.id){errors.push(reference(v)+' · '+tr('Cette référence est déjà utilisée.'));continue}
    const siblings=[...known.values()].filter(old=>old.id===v.id)

@@ -33,7 +33,7 @@ const DeckTransfer=(()=>{
     ancestors.add(parent)
     parent=byId.get(prefix+parent)?.creation?.parent
    }
-   cards[key]={...printed(v),id:v.id,revision:v.revision,version:v.version,parent:v.parent||null,ancestors:[...ancestors],series:v.series}
+   cards[key]={...printed(DKStarter.withoutStarterTranslations(v)),id:v.id,revision:v.revision,version:v.version,parent:v.parent||null,ancestors:[...ancestors],series:v.series}
   }
   return Object.keys(cards).length?{customCards:cards}:{}
  }
@@ -73,6 +73,13 @@ const DeckTransfer=(()=>{
  }
  const numberKey=v=>v.number?(v.setId||'atelier')+'|'+String(v.number).toLowerCase().replace(/^0+(?=\d)/,''):''
  const fingerprint=(v,ignoreNumber=false)=>JSON.stringify({...printed(v),...(ignoreNumber?{number:''}:{})})
+ // Compare the shared form only for deck imports. Backups use the full fingerprint.
+ function matchesShare(local,incoming,ignoreNumber=false){
+  const expected=fingerprint(incoming,ignoreNumber)
+  if(fingerprint(local,ignoreNumber)===expected)return true
+  const shared=DKStarter.withoutStarterTranslations(local)
+  return shared!==local&&fingerprint(shared,ignoreNumber)===expected
+ }
  function resolve(decks,data,local,extra=[]){
   const existing=new Map(local.map(v=>[v.revision,v])),latest=new Map(),add=[],rows=[],map=new Map()
   for(const v of local)if(!latest.has(v.id)||latest.get(v.id).version<v.version)latest.set(v.id,v)
@@ -83,10 +90,10 @@ const DeckTransfer=(()=>{
   }).sort((a,b)=>a[1].version-b[1].version)
   for(const [key,v] of incoming){
    const same=existing.get(v.revision),family=latest.get(v.id)
-   const exact=same&&fingerprint(same)===fingerprint(v)
-   const copy=local.find(c=>c.importRevision===v.revision&&c.importNumber===v.number&&fingerprint(c,true)===fingerprint(v,true))
+   const exact=same&&matchesShare(same,v)
+   const copy=local.find(c=>c.importRevision===v.revision&&c.importNumber===v.number&&matchesShare(c,v,true))
    const occupied=v.number&&[...latest.values()].find(c=>numberKey(c)===numberKey(v)&&c.id!==v.id)
-   const identical=occupied&&fingerprint(occupied)===fingerprint(v)
+   const identical=occupied&&matchesShare(occupied,v)
    const previous=[...existing.values()].filter(c=>c.id===v.id)
    const follows=family&&v.version>family.version&&(v.ancestors||[]).includes(family.revision)
    const older=family&&v.version<family.version&&previous.some(c=>c.parent===v.revision||c.ancestors?.includes(v.revision))
