@@ -21,8 +21,19 @@ const when=stamp=>new Date(stamp).toLocaleString(uiLang,{dateStyle:'medium',time
 function newCard(){
  return {id:uid(),...setInfo('atelier'),number:'',series:'Mes créations',type:types[0],rarity:'common',colors:['G'],symbols:'G',points:5,art:'',artist:'',texts:{[uiLang]:{name:'',sub:'',effect:''}},lang:uiLang,zoom:1,x:50,y:50}
 }
+const exampleTexts={en:{name:'Twilight Watcher',sub:'of Patience',effect:'Support.\nWhen the Watcher enters your Interzone, draw a card.'},it:{name:'Custode del crepuscolo',sub:'di Pazienza',effect:'Supporto.\nQuando il Custode entra nella tua Interzona, pesca una carta.'},fr:{name:'Veilleur du crépuscule',sub:'de Patience',effect:'Soutien.\nLorsque le Veilleur entre dans votre Interzone, piochez une carte.'}}
 function sample(){
- return {...newCard(),art:BASE[78].id,artist:BASE[78].artist,colors:['B','P'],symbols:'BBP',points:25,lang:uiLang,texts:{en:{name:'Twilight Watcher',sub:'of Patience',effect:'Support.\nWhen the Watcher enters your Interzone, draw a card.'},it:{name:'Custode del crepuscolo',sub:'di Pazienza',effect:'Supporto.\nQuando il Custode entra nella tua Interzona, pesca una carta.'},fr:{name:'Veilleur du crépuscule',sub:'de Patience',effect:'Soutien.\nLorsque le Veilleur entre dans votre Interzone, piochez une carte.'}}}
+ return {...newCard(),art:BASE[78].id,artist:BASE[78].artist,colors:['B','P'],symbols:'BBP',points:25,lang:uiLang,texts:clone(exampleTexts)}
+}
+// Only an untouched example alongside actual card text is ambiguous.
+// A single matching name or a complete, unedited demo is never filtered.
+function isExampleText(t,lang){
+ return !!t&&['name','sub','effect'].every(k=>t[k]===exampleTexts[lang][k])
+}
+function exampleLanguages(c){
+ const filled=langs.filter(l=>c.texts[l]?.name?.trim())
+ const examples=filled.filter(l=>isExampleText(c.texts[l],l))
+ return examples.length<filled.length?examples:[]
 }
 function openDB(){
  return new Promise((ok,no)=>{

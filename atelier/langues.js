@@ -303,6 +303,11 @@ Paramètres du classeur|Workbook settings|Impostazioni del foglio
 Série cible|Destination set|Serie di destinazione
 Langue des feuilles monolingues|Single-language sheet language|Lingua dei fogli monolingue
 Détection automatique|Detect automatically|Rilevamento automatico
+Textes de la carte d’exemple détectés|Sample card text detected|Testi della carta di esempio rilevati
+Conserver les traductions d’exemple|Keep sample translations|Mantieni le traduzioni di esempio
+Ces textes seront importés.|These texts will be imported.|Questi testi verranno importati.
+Ces textes seront ignorés.|These texts will be skipped.|Questi testi verranno ignorati.
+Exemple ignoré|Sample skipped|Esempio ignorato
 Prévisualiser|Preview|Anteprima
 Vérifier l’import|Review import|Controlla importazione
 Lignes écartées|Skipped rows|Righe ignorate

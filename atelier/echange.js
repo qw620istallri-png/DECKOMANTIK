@@ -33,7 +33,15 @@ function shareMenu(selection){
  const pick=()=>{if(picked)return picked;const v=$('#contents').value;return v==='one'?[doc]:v==='all'?cards:cards.filter(c=>c.series===series[+v.slice(5)])}
  const feedback=t=>$('#feedback').textContent=t
  function preferProfile(){
-  const list=pick()
+  // Do not suggest a multilingual workbook merely because the starter
+  // card still has example translations. Explicit choices remain available.
+  const list=pick().map(c=>{
+   const examples=exampleLanguages(c)
+   if(!examples.length)return c
+   const texts={...c.texts}
+   for(const l of examples)delete texts[l]
+   return {...c,texts}
+  })
   $('#profile').value=list.length&&list.every(c=>langs.every(l=>c.texts[l]?.name))?'trilingual':list.every(c=>c.texts.en?.name&&c.texts.fr?.name)?'bilingual':list.every(c=>c.setId==='inner-deserts')?'desert':'beta'
   const common=langs.find(l=>list.every(c=>c.texts[l]?.name))
   if(common&&!list.every(c=>c.texts[$('#sheetLang').value]?.name))$('#sheetLang').value=common
@@ -195,6 +203,9 @@ function review(items,errors,sheet,dirs=[],back=null){
    for(const [l,keys] of Object.entries(source?.omitted||{}))for(const k of keys)v.texts[l][k]=txt(existing,l)[k]
    if(!source?.hasPoints&&v.type===existing.type)v.points=existing.points
    v={...existing,...v,rarity:existing.rarity||"common",id:existing.id,texts:{...existing.texts,...v.texts},art:existing.art,artist:source?.hasArtist?v.artist:existing.artist,x:existing.x,y:existing.y,zoom:existing.zoom,parent:existing.revision,version:existing.version+1}
+   // Re-importing a previously affected card repairs its next revision.
+   // Preserve edited translations and the original revision.
+   for(const l of source?.skipped||[])if(isExampleText(v.texts[l],l))delete v.texts[l]
    tag='Mise à jour';checked=false
    const diffs=['points','symbols','type','colors','artist'].filter(k=>String(existing[k])!==String(v[k])).map(k=>String(existing[k])+' → '+String(v[k]))
    for(const l of langs)if(JSON.stringify(existing.texts[l])!==JSON.stringify(v.texts[l]))diffs.push(l.toUpperCase()+' · '+[txt(existing,l).name,txt(existing,l).sub,txt(existing,l).effect].join(' ')+' → '+[txt(v,l).name,txt(v,l).sub,txt(v,l).effect].join(' '))
@@ -212,7 +223,9 @@ function review(items,errors,sheet,dirs=[],back=null){
   if(source){
    const ref=source.original&&source.original!==v.number?'ID '+source.original+' → '+reference(v)+' · ':''
    if(source.checkCost){checked=false;detail=tr('Coût vide à vérifier')+' · '+source.checkCost+(detail?' · '+detail:'')}
-   detail=ref+source.source+(detail?' · '+detail:'')
+   const translations=Object.entries(v.texts).map(([l,t])=>l.toUpperCase()+' · '+t.name)
+   const skipped=source.skipped?.length?' · '+tr('Exemple ignoré')+' · '+source.skipped.join(', ').toUpperCase():''
+   detail=ref+source.source+' · '+translations.join(' / ')+skipped+(detail?' · '+detail:'')
   }
   rows.push({v,tag,detail,checked})
  }
@@ -226,7 +239,7 @@ function review(items,errors,sheet,dirs=[],back=null){
  <p id="parseError" role="alert"></p></div>`)
  if(back)$('[data-act=columns]').onclick=back
  if($('[data-act=adjustSet]'))$('[data-act=adjustSet]').onclick=()=>importSet(items,[])
- if(items.length===1)$('[data-act=edit]').onclick=()=>guard(()=>duplicate(items[0]))
+ if(items.length===1)$('[data-act=edit]').onclick=()=>guard(()=>duplicate(rows[0]?.v||items[0]))
  if(!rows.length)return
  if(rows.length===1){const container=$('#incoming');compose(rows[0].v).then(({view})=>{view.style.cssText='max-width:230px;width:100%;margin:auto;display:block';container.append(view)}).catch(()=>errorBox(new Error('Illustration illisible.')))}
  const boxes=$$('.importList input')
@@ -237,7 +250,10 @@ function review(items,errors,sheet,dirs=[],back=null){
   e.target.disabled=true
   try{
    await Promise.all(add.filter(c=>c.image).map(c=>loadImg(c.image)))
-   await appendVersions(add,expected);historyData.push(...add)
+   const open=sheet&&add.length===1&&!dirty?add[0]:null
+   if(open)stopDraftTimer()
+   await appendVersions(add,expected,open&&{draft:true,doc:open,source:open,baseRev:open.revision,dirty:false})
+   historyData.push(...add)
    if(dirs.length){
     const imported=new Set(add.map(c=>c.id))
     for(const dir of dirs){
@@ -250,7 +266,11 @@ function review(items,errors,sheet,dirs=[],back=null){
     }
     persistFolders()
    }
-   refreshFiles();closePopup();notice(add.length+' version(s) importée(s).')
+   if(open){
+    selectedFile=open.id
+    load(open,open,open.revision,false,false)
+   }else{refreshFiles();closePopup()}
+   notice(add.length+' version(s) importée(s).')
   }catch(err){e.target.disabled=false;errorBox(err)}
  }
 }

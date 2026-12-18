@@ -21,6 +21,10 @@ function setupSpreadsheet(sheets,filename){
  ${editionFields(printedSets[0],true)}
  <label>Numérotation<select id="numberMode">${opt('file','Numéros du fichier')+opt('catalog','Numéros du catalogue DK')+opt('sequence','À partir d’un numéro')}</select></label>
  <div id="numHint" role="status"></div>
+ <div id="exampleWarning" hidden>
+  <p id="exampleHint" role="status"></p>
+  <label class="listLabel"><input type="checkbox" id="keepExamples">Conserver les traductions d’exemple</label>
+ </div>
  </div></div>
  <div class="bookBar"><div><strong id="bookCount" role="status"></strong><p id="parseError" role="alert"></p></div>${btn('readSheet','Prévisualiser','arrow-right','primary')}</div>`,'wide bookDialog')
  const assign=bindEdition(printedSets[0],true),mode=$('#numberMode'),set=$('#chooseSet'),preview=$('[data-act=readSheet]')
@@ -28,7 +32,9 @@ function setupSpreadsheet(sheets,filename){
  const extras=['name','effect','sub'].flatMap(k=>langs.map(l=>[k+':'+l,tr(sheetLabels[k])+' · '+l.toUpperCase()]))
  const options=[...fields,...extras]
  const selectedPlans=()=>plans.filter(p=>p.enabled)
- const read=()=>parseSheets(sheets,$('#seriesName').value.trim()||defaultName,'auto',{plans,sequence:mode.value==='sequence'})
+ const keepExamples=$('#keepExamples')
+ keepExamples.onchange=refresh
+ const read=()=>parseSheets(sheets,$('#seriesName').value.trim()||defaultName,'auto',{plans,sequence:mode.value==='sequence',keepExamples:keepExamples.checked})
  const line=(r,i)=>r.line||i+1
  function showSheets(){
   $('#bookSheets').innerHTML=plans.map(p=>`<div class="bookTab ${p===active?'current':''}">${plans.length>1?`<input type="checkbox" aria-label="${esc(tr('Importer')+' '+p.title)}" data-include="${p.index}" ${p.enabled?'checked':''}>`:''}<button type="button" translate="no" data-tab="${p.index}" aria-pressed="${p===active}">${esc(p.title)}${p.rows.hidden?' · '+tr('Masquée'):''}</button></div>`).join('')
@@ -86,6 +92,9 @@ function setupSpreadsheet(sheets,filename){
  function refresh(){
   const output=read()
   const {meta}=output
+  const examples=[...new Set(meta.flatMap(info=>info.examples||[]))]
+  $('#exampleWarning').hidden=!examples.length
+  $('#exampleHint').textContent=examples.length?tr('Textes de la carte d’exemple détectés')+' · '+examples.join(', ').toUpperCase()+'. '+tr(keepExamples.checked?'Ces textes seront importés.':'Ces textes seront ignorés.'):''
   const inferred=meta.length>=2&&meta.every(v=>v.match&&v.match.setId===meta[0].match.setId)?meta[0].match.setId:null
   if(!manualSet&&set.value!==(inferred||'atelier')){set.value=inferred||'atelier';set.onchange()}
   const candidates=meta.filter(v=>v.match&&v.match.setId===set.value)

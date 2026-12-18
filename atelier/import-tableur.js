@@ -102,6 +102,17 @@ function parseSheets(sheets,series,monoLang='auto',options={}){
  for(const [key,{card,info}] of groups)if(!bad.has(key)){
   try{
    if(info.checkCost&&!info.knownCost)throw Error(tr('Formule sans résultat ou erreur Excel.'))
+   if(!info.namesOnly){
+    info.examples=exampleLanguages(card)
+    if(info.examples.length&&!options.keepExamples){
+     info.skipped=info.examples
+     for(const l of info.skipped){
+      delete card.texts[l]
+      delete info.omitted[l]
+     }
+     if(!card.texts[card.lang])card.lang=card.texts.en?'en':Object.keys(card.texts)[0]
+    }
+   }
    const ready=cleanCard(card)
    info.match=catalogMatch(ready);info.original=ready.number
    results.push(ready);meta.push(info)
