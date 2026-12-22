@@ -18,7 +18,7 @@ main{width:calc(100% - var(--edge) * 2);max-width:1850px;margin:var(--edge) auto
 .editTop,.filesTop{border-bottom:1px solid var(--ink)}
 .editTop{gap:2px}.editTop .tabs{gap:17px}.editTop .tabs button{font-size:15px}
 .actions{border-top:1px solid var(--ink);gap:8px}.actions button{min-height:37px;font-size:14px}
-#fields.editing{gap:clamp(8px,1.42vh,18px);padding:clamp(10px,1.75vh,23px) var(--pad);overflow:hidden}
+#fields.editing{gap:clamp(8px,1.42vh,18px);padding:clamp(10px,1.75vh,23px) var(--pad)}
 .titleRow{grid-template-columns:minmax(0,1fr) 70px 26%;gap:11px}
 .editing label{gap:4px;font-size:14px}.editing .line b{font-size:14px}
 .editing input,.editing select,#title{min-height:36px;height:38px;padding:6px 9px}
@@ -83,11 +83,14 @@ main{width:calc(100% - var(--edge) * 2);max-width:1850px;margin:var(--edge) auto
 @media(max-width:1139px){#files{position:fixed;right:0;top:0;bottom:0;z-index:10;width:min(330px,94vw);box-shadow:-8px 0 20px #0003}header h1,header .division{display:none}}
 @media(max-width:1250px){#editor{--pad:14px}.editTop .tabs{gap:11px}#studio .switch button{font-size:12px}#studio .icon{right:6px}.palette button{font-size:10px}.palette{gap:3px}.editTop button{gap:5px}.actions button{padding:6px 10px}}
 @media(min-width:781px) and (max-height:810px){
- :root{--edge:10px}header{height:51px}main{height:calc(100dvh - 71px)}
+ :root{--edge:10px}header{height:51px}main{height:calc(100dvh - 71px);min-height:300px}
  #editor{grid-template-rows:44px 1fr 51px}.filesTop{min-height:44px}
- #fields.editing{padding-block:10px;gap:8px}.editing label{gap:2px}.editing input,.editing select,#title{height:33px;min-height:32px;padding-block:4px}.editing .line{min-height:21px;margin-bottom:2px}
+ #studio{grid-template-rows:47px 1fr 48px}
+}
+@media(min-width:781px) and (max-height:880px){
+ .editing label{gap:2px}.editing input,.editing select,#title{height:33px;min-height:32px;padding-block:4px}.editing .line{min-height:21px;margin-bottom:2px}
  .editing .step input,.step button{height:30px;min-height:30px}.editing .symbol{height:21px;width:22px}.palette button{padding-block:4px;gap:3px}
- #effect{height:clamp(58px,10.5dvh,90px)}#studio{grid-template-rows:47px 1fr 48px}
+ #effect{height:clamp(58px,10.5dvh,90px)}
 }
 @media(min-width:781px) and (max-height:680px){
  #fields.editing{gap:4px;padding-block:6px}.editing label,.editing .line b{font-size:13px}.palette button{padding:3px 0}.palette button span{display:none}#effect{height:54px}.source{font-size:11px}

@@ -8,17 +8,29 @@
 #quickNo[aria-invalid=true]{border-color:#be3942;outline:1px solid #be3942}
 #symbolsPanel .symbolsRow img{width:22px;height:22px}
 #symbolsPanel .symbolsRow button{padding-block:0}
+@media(min-width:781px){
+ /* Keep the search field and two rows of keywords within reach. */
+ #fields .keywords{min-height:100px}
+ #fields.editing,#kwList{scrollbar-width:none}
+ #fields.editing::-webkit-scrollbar,#kwList::-webkit-scrollbar{display:none}
+ #kwList{overscroll-behavior:auto}
+}
+@media(min-width:781px) and (max-height:960px){
+ #fields.editing{gap:clamp(5px,10dvh - 82px,14px);padding-block:clamp(6px,10dvh - 81px,16px)}
+}
 @media(min-width:781px) and (max-height:820px){
- #fields.editing{gap:5px;padding-block:6px}
  #symbolsPanel .symbolsRow img{width:19px;height:19px}
 }
 @media(min-width:781px) and (max-height:725px){
  #fields.editing{gap:3px}
- #fields .keywords{min-height:44px}
  #fields .editing input{height:30px}
  #effect{height:56px}
 }
-@media(min-width:781px) and (max-height:667px){#fields.editing{overflow:auto}.editing .keywords{min-height:88px}}
+@media(min-width:781px) and (max-height:700px){
+ /* Short windows use a single scroll area between the tabs and actions. */
+ #fields .keywords{flex:none}
+ #kwList{overflow:visible}
+}
 @media(max-width:780px){.printRow{gap:6px}#subOptions{left:auto;width:min(245px,86vw)}}
 
 #effect::highlight(atelier-terms){color:var(--active);background-color:var(--wash);text-decoration:underline}
